@@ -1,0 +1,250 @@
+/* ClipFlow Studio 全局暗色工作台设计系统（强制原生控件暗黑渲染，消除白色原生下拉框与滚动条突兀感） */
+:root {
+  color-scheme: dark;
+
+  --bg-canvas: #060913;
+  --bg-panel: #0b101d;
+  --bg-elevated: #11182b;
+  --bg-card: #131c31;
+  --bg-card-hover: #192540;
+  --bg-input: #080d18;
+
+  --border-subtle: rgba(148, 163, 184, 0.13);
+  --border-strong: rgba(148, 163, 184, 0.24);
+  --border-active: #6366f1;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --accent: #6366f1;
+  --accent-hover: #818cf8;
+  --accent-glow: rgba(99, 102, 241, 0.32);
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #f43f5e;
+
+  --radius-sm: 7px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  max-width: 100vw;
+  height: 100%;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Inter", "Segoe UI", sans-serif;
+  overflow: hidden;
+  overflow: clip;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Vue Flow 连线与动效定制 */
+.vue-flow__edge-path {
+  stroke: rgba(129, 140, 248, 0.55);
+  stroke-width: 2;
+  transition: stroke 0.2s ease, stroke-width 0.2s ease;
+}
+
+.vue-flow__edge:hover .vue-flow__edge-path {
+  stroke: #818cf8;
+  stroke-width: 2.5;
+}
+
+.vue-flow__edge.animated path {
+  stroke: #38bdf8;
+  stroke-width: 2.4;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.5));
+}
+
+/* Vue Flow 左下角悬浮缩放控制条 */
+.vue-flow__controls {
+  background: rgba(17, 24, 43, 0.88) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+  overflow: hidden;
+  margin: 14px !important;
+}
+
+.vue-flow__controls-button {
+  width: 28px !important;
+  height: 28px !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  fill: #cbd5e1 !important;
+  transition: background 0.15s ease, fill 0.15s ease;
+}
+
+.vue-flow__controls-button:last-child {
+  border-bottom: none !important;
+}
+
+.vue-flow__controls-button:hover {
+  background: rgba(99, 102, 241, 0.2) !important;
+  fill: #ffffff !important;
+}
+
+/* Vue Flow 右下角精致暗色小地图（彻底消除默认刺眼浅灰遮罩） */
+.vue-flow__minimap {
+  width: 152px !important;
+  height: 94px !important;
+  background: rgba(11, 16, 29, 0.9) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 11px !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5) !important;
+  margin: 14px !important;
+  overflow: hidden;
+}
+
+.vue-flow__minimap-svg {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 11px;
+}
+
+/* 全局按钮原子样式 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: rgba(25, 37, 64, 0.65);
+  color: #e2e8f0;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--bg-card-hover);
+  border-color: var(--border-strong);
+  color: #ffffff;
+  transform: translateY(-0.5px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  border: 1px solid rgba(165, 180, 252, 0.28);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 4px 16px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #7175f5 0%, #976bf8 100%);
+  border-color: rgba(199, 210, 254, 0.45);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.btn-danger-ghost {
+  border-color: rgba(244, 63, 94, 0.45);
+  background: rgba(244, 63, 94, 0.12);
+  color: #fda4af;
+}
+
+.btn-danger-ghost:hover:not(:disabled) {
+  background: rgba(244, 63, 94, 0.22);
+  border-color: rgba(244, 63, 94, 0.7);
+  color: #ffe4e6;
+}
+
+.btn-sm {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  border-radius: 6px;
+}
+
+/* 表单输入控件统一暗黑质感 */
+input,
+textarea,
+select {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  padding: 7px 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+textarea {
+  resize: vertical;
+}
+
+select {
+  cursor: pointer;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+}
+
+input:hover:not(:focus),
+textarea:hover:not(:focus),
+select:hover:not(:focus) {
+  border-color: rgba(148, 163, 184, 0.24);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  background: #0a1020;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+}
+
+/* 极简窄滚动条（隐藏轨道背景） */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.38);
+}

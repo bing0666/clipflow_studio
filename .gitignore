@@ -1,0 +1,29 @@
+# macOS & IDE
+.DS_Store
+.idea/
+*.iml
+.vscode/
+
+# Backend build & logs
+backend/target/
+backend/*.log
+
+# Backend local H2 database, API keys config & runtime generated media
+backend/data/*
+!backend/data/assets/
+backend/data/assets/*
+!backend/data/assets/library/
+backend/data/assets/library/*
+!backend/data/assets/library/views/
+backend/data/assets/library/views/*
+!backend/data/assets/library/views/char_linfeng_front.png
+!backend/data/assets/library/views/char_linfeng_left.png
+!backend/data/assets/library/views/char_linfeng_right.png
+!backend/data/assets/library/views/char_suqing_front.png
+!backend/data/assets/library/views/char_suqing_left.png
+!backend/data/assets/library/views/char_suqing_right.png
+
+# Frontend dependencies & build artifacts
+frontend/node_modules/
+frontend/dist/
+frontend/*.local

@@ -1,0 +1,86 @@
+server:
+  port: 8080
+  shutdown: graceful
+
+spring:
+  application:
+    name: clipflow-studio-backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 20MB
+
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  global-config:
+    db-config:
+      id-type: assign_id
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+      insert-strategy: not_null
+      update-strategy: not_null
+  configuration:
+    map-underscore-to-camel-case: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  storage:
+    base-dir: ${APP_STORAGE_DIR:./data/assets}
+    public-url-prefix: /files
+  ffmpeg:
+    binary-path: ${FFMPEG_PATH:ffmpeg}
+    ffprobe-path: ${FFPROBE_PATH:ffprobe}
+    timeout-seconds: 180
+  ai:
+    llm:
+      # 大语言模型通道: antigravity (本机免Key) | openai (DeepSeek等) | mock
+      provider: ${AI_LLM_PROVIDER:antigravity}
+      base-url: ${AI_LLM_BASE_URL:https://api.deepseek.com/v1}
+      api-key: ${AI_LLM_API_KEY:}
+      model: ${AI_LLM_MODEL:deepseek-chat}
+      compressor-model: ${AI_LLM_COMPRESSOR_MODEL:deepseek-chat}
+      max-input-tokens: 6000
+      max-repair-retries: 2
+      antigravity:
+        mode: ${AI_ANTIGRAVITY_MODE:auto}
+        cli-path: ${AI_ANTIGRAVITY_CLI_PATH:agy}
+        python-path: ${AI_ANTIGRAVITY_PYTHON_PATH:python3}
+        model: ${AI_ANTIGRAVITY_MODEL:}
+        # 调度本机 image-generator 子智能体的快速轻量模型
+        image-agent-model: ${AI_ANTIGRAVITY_IMAGE_AGENT_MODEL:gemini-3.8-flash-low}
+        effort: ${AI_ANTIGRAVITY_EFFORT:}
+        timeout-seconds: ${AI_ANTIGRAVITY_TIMEOUT:120}
+        image-timeout-seconds: ${AI_ANTIGRAVITY_IMAGE_TIMEOUT:150}
+    image:
+      # 分镜生图通道: antigravity (本机 agy 内置 image-generator 直出真实漫剧插画，免Key) | openai (Flux等) | mock
+      provider: ${AI_IMAGE_PROVIDER:antigravity}
+      base-url: ${AI_IMAGE_BASE_URL:https://api.siliconflow.cn/v1}
+      api-key: ${AI_IMAGE_API_KEY:}
+      model: ${AI_IMAGE_MODEL:black-forest-labs/FLUX.1-schnell}
+      # 云端生图并发上限（控制在 2 路并发避免触发百炼 QPS 限流）
+      max-concurrency: 2
+    tts:
+      # 多角色配音通道: edge (微软免费真人中文神经网络语音 Edge-TTS，免Key) | openai | mock
+      provider: ${AI_TTS_PROVIDER:edge}
+      base-url: ${AI_TTS_BASE_URL:}
+      api-key: ${AI_TTS_API_KEY:}
+      edge-tts-path: ${AI_EDGE_TTS_PATH:edge-tts}
+      default-voice: zh-CN-YunxiNeural
+      max-concurrency: 6
