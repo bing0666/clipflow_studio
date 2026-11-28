@@ -1,64 +1,55 @@
-# ClipFlow Studio · AI 漫剧 / 小说推文 / 科普动画无限节点工坊 (MVP)
+# ClipFlow Studio · AI 漫剧 / 小说推文 / 科普短视频无限节点工坊
 
-基于 **Vue 3 + Vue Flow** 与 **Spring Boot 3 (JDK 21) + MyBatis-Plus 3.5 + FFmpeg** 构建的一站式 AI 短视频无限节点工作流平台。
+基于 **Vue 3 + Pinia + Vue Flow** 与 **Spring Boot 3 (JDK 21+) + MyBatis-Plus 3.5 + FFmpeg** 构建的一站式 AI 竖屏短视频与动态漫无限节点工作流平台。
+
+---
+
+## 界面预览
+
+### 1. 无限节点工作流画布与角色/旁白切换面板
+![无限节点工作流画布与角色选择面板](docs/screenshots/01-workflow-canvas.png)
+
+### 2. 独立角色与旁白资产管理中心（正面 · 左侧 · 右侧三视图 + 在线配音试听）
+![角色与旁白资产管理中心](docs/screenshots/02-asset-manager-3views.png)
+
+### 3. 9:16 竖屏成片与分镜联播预览台
+![竖屏成片与分镜联播预览](docs/screenshots/03-vertical-stage-preview.png)
+
+---
 
 ## 核心架构亮点
-- **无限节点工作流（Vue Flow + DAG 引擎）**：7 种标准创作节点（`TEXT_INPUT → CHUNK → CHARACTER_BIBLE → SCRIPT → STORYBOARD → MEDIA_BATCH → COMPOSE`），基于 Kahn 拓扑排序 + `SHA-256 inputHash` 增量缓存指纹 + SSE 实时节点状态推送。
-- **双层强 Schema 契约**：前端画布与后端共享 `WorkflowGraphSchema`；所有 LLM 输出使用 Java 21 `record` 强类型反序列化 + 自修复重试（`StructuredLlmClient`）。
-- **三层记忆（Memory）与上下文压缩（Compression）**：
-  - `L1` 短期工作窗口（上片尾句 + 导演近期微调指令）
-  - `L2` 结构化角色设定集（`t_character_bible`，精确实体匹配注入外貌词与专属音色）
-  - `L3` 滚动摘要压缩（`ContextCompressor` 控制 Token 预算，逐片压缩为 ≤300 字剧情梗概并提取角色状态增量）
-- **确定性 DAG + 局部 Agent**：内置 `StoryboardCriticAgent` 质检分镜节奏与运镜多样性，同时提供右侧 `CopilotAgentService`（基于引用传递骨架视图）支持自然语言局部修改节点并只重跑受影响下游分支。
-- **以音定画 + FFmpeg 9:16 成片**：JDK 21 虚拟线程并发生成分镜图与 TTS，回填音频真实时长驱动 Ken Burns 运镜与 ASS 字幕烧录。
+
+- **自由编排无限节点画布（Vue Flow + 策略化 DAG 引擎）**
+  - 核心工作流节点按单一职责拆分为独立 `NodeExecutor` 策略类（`TEXT_INPUT → CHUNK → CHARACTER_BIBLE / SCRIPT → STORYBOARD → MEDIA_BATCH → VIDEO_MOTION → COMPOSE`），支持 `+ 添加节点` 自由连线与多分支成片对比。
+  - 基于 Kahn 拓扑排序 + `SHA-256` 数据感知缓存指纹 + SSE 实时运行状态推送，局部修改单镜后只重跑受影响下游分支。
+- **独立角色与旁白资产管理中心**
+  - 统一维护跨项目复用的 **「角色库」** 与 **「旁白库」**，在工作流节点与单镜卡片中随时切换选用。
+  - 支持 **角色正面、左侧、右侧三视图立绘** 一键生成与分视角本地上传、大图切换预览；支持角色与旁白 **在线生成试听配音与本地音频上传播放**。
+- **三层记忆（Memory）与上下文滚动压缩**
+  - `L1` 短期工作窗口（上幕尾句衔接 + 导演助手近期微调指令）
+  - `L2` 结构化角色记忆设定（精准匹配出场角色外貌特征与专属配音音色，纯旁白模式零人物污染）
+  - `L3` 跨幕滚动摘要压缩（`ContextCompressor` 控住上下文预算并持续追踪角色剧情状态变化）
+- **多出片方式热切换 + 以音定画 9:16 成片合成**
+  - 支持在顶栏一键切换「阿里云百炼全动态图生视频（I2V）」、「智谱图生视频」、「本机双帧口型同步」或「零算力高清平滑运镜」。
+  - JDK 虚拟线程并发生成竖屏原画、动态片段与中文多角色配音，基于 `ffprobe` 实测毫秒级配音时长驱动 FFmpeg 1080×1920 竖屏合成与字幕硬烧录。
 
 ---
 
 ## 快速启动
 
-### 1. 启动后端（Spring Boot 3 + JDK 21）
-默认激活 `dev` 环境（自动初始化本地 H2 MySQL 兼容库，默认开启本机官方 **Antigravity LLM + Antigravity 漫剧生图 (`image-generator`) + Edge-TTS 免费中文多角色真人配音**，**无需填写任何外部 API Key 即可跑通真实漫剧分镜出图、真人配音与 1080×1920 MP4 出片**）：
+### 1. 启动后端（Spring Boot 3 + JDK 21+）
+
+默认激活 `dev` 环境（自动初始化本地 H2 数据库与示例项目，无需额外数据库配置即可启动）：
 
 ```bash
 cd backend
 mvn spring-boot:run
 ```
 
-#### 切换为真实 MySQL 8 或自定义 AI 模型通道
-1. 先导入建表脚本：`backend/src/main/resources/schema-mysql.sql`
-2. 通过环境变量切换模型通道（支持 `antigravity` / `edge` / `openai` / `mock`）：
+> 如需切换至生产级 MySQL 8，请先导入 `backend/src/main/resources/schema-mysql.sql`，并设置 `SPRING_PROFILES_ACTIVE=mysql`、`DB_USERNAME`、`DB_PASSWORD`。  
+> 启动后可直接点击工作台顶栏的 **「出片方式与模型管理」** 在界面内可视化配置和切换阿里云百炼、DeepSeek、SiliconFlow、本机 Antigravity 及免费 Edge-TTS 等通道。
 
-```bash
-export SPRING_PROFILES_ACTIVE=mysql
-export DB_USERNAME=root
-export DB_PASSWORD=your_password
-
-# 方式 A（当前默认）：接入本机官方 Antigravity（LLM + 生图）与 Edge-TTS 免费中文真人配音，无需 API Key
-export AI_LLM_PROVIDER=antigravity
-export AI_IMAGE_PROVIDER=antigravity
-export AI_TTS_PROVIDER=edge
-# 可选：auto（默认优先 agy CLI，不可用自动切 Python google-antigravity SDK）| cli | sdk
-export AI_ANTIGRAVITY_MODE=auto
-# 可选：自定义可执行文件路径（未配置时自动探测 ~/.local/bin/agy 与 ~/.local/bin/edge-tts）
-# export AI_ANTIGRAVITY_CLI_PATH=/Users/yourname/.local/bin/agy
-# export AI_EDGE_TTS_PATH=/Users/yourname/.local/bin/edge-tts
-
-# 方式 B：接入远端 DeepSeek / SiliconFlow Flux / OpenAI 兼容 API
-# export AI_LLM_PROVIDER=openai
-# export AI_LLM_BASE_URL=https://api.deepseek.com/v1
-# export AI_LLM_API_KEY=sk-xxx
-# export AI_LLM_MODEL=deepseek-chat
-# export AI_IMAGE_PROVIDER=openai
-# export AI_IMAGE_BASE_URL=https://api.siliconflow.cn/v1
-# export AI_IMAGE_API_KEY=sk-xxx
-# export AI_TTS_PROVIDER=openai
-# export AI_TTS_BASE_URL=https://api.openai.com/v1
-# export AI_TTS_API_KEY=sk-xxx
-
-mvn spring-boot:run
-```
-
-### 2. 启动前端（Vue 3 + Vue Flow）
+### 2. 启动前端（Vue 3 + Vite）
 
 ```bash
 cd frontend
@@ -66,4 +57,7 @@ npm install
 npm run dev
 ```
 
-访问 `http://localhost:5173`，首次启动会自动载入示例漫剧《雨夜荒庙·星辰禁术》，直接点击顶部 **「运行全图」** 即可体验分片、角色记忆抽取、分镜质检、并发出图/TTS 以及 9:16 成片导出。
+浏览器访问 `http://localhost:5173` 即可进入工作台：
+- 点击顶部 **「资产管理」** 维护全局角色三视图与旁白配音试听；
+- 点击 **「+ 添加节点」** 自由编排工作流分支；
+- 点击 **「运行全图」** 一键完成分段记忆、剧本改编、导演质检、并发出图配音、动态画面驱动与 9:16 竖屏成片合成。
